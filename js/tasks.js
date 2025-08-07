@@ -4,13 +4,10 @@
     
     // 任务类
     class Task {
-        constructor(id, title, description, priority, dueDate) {
+        constructor(id, title, completed = false) {
             this.id = id;
             this.title = title;
-            this.description = description;
-            this.priority = priority; // high, medium, low
-            this.dueDate = dueDate;
-            this.completed = false;
+            this.completed = completed;
             this.createdAt = new Date();
         }
     }
@@ -20,56 +17,60 @@
         constructor(storageKey = 'dailyTasks') {
             this.storageKey = storageKey;
             this.tasks = this.loadTasks();
-            this.taskContainer = null;
-            this.taskForm = null;
+            this.taskInput = null;
+            this.taskList = null;
+            this.addBtn = null;
         }
         
         // 初始化
-        init(containerId, formId) {
-            this.taskContainer = document.getElementById(containerId);
-            this.taskForm = document.getElementById(formId);
+        init() {
+            this.taskInput = document.getElementById('taskInput');
+            this.taskList = document.getElementById('taskList');
+            this.addBtn = document.getElementById('addBtn');
             
-            if (this.taskContainer) {
+            if (this.taskList) {
                 this.renderTasks();
             }
             
-            if (this.taskForm) {
-                this.setupFormListener();
+            if (this.taskInput && this.addBtn) {
+                this.setupEventListeners();
             }
         }
         
-        // 设置表单监听器
-        setupFormListener() {
-            this.taskForm.addEventListener('submit', (e) => {
-                e.preventDefault();
+        // 设置事件监听器
+        setupEventListeners() {
+            // 添加按钮点击事件
+            this.addBtn.addEventListener('click', () => {
                 this.addTask();
+            });
+            
+            // 输入框回车事件
+            this.taskInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.addTask();
+                }
             });
         }
         
         // 添加任务
         addTask() {
-            const title = document.getElementById('task-title').value.trim();
-            const description = document.getElementById('task-description').value.trim();
-            const priority = document.getElementById('task-priority').value;
-            const dueDate = document.getElementById('task-due-date').value;
+            const title = this.taskInput.value.trim();
             
             if (!title) {
-                alert('请输入任务标题！');
+                alert('请输入任务内容！');
                 return;
             }
             
             const task = new Task(
                 Date.now(),
-                title,
-                description,
-                priority,
-                dueDate
+                title
             );
             
             this.tasks.unshift(task);
             this.saveTasks();
             this.renderTasks();
-            this.taskForm.reset();
+            this.taskInput.value = '';
+            this.taskInput.focus();
         }
         
         // 删除任务
@@ -79,55 +80,44 @@
             this.renderTasks();
         }
         
-        // 切换任务状态
+        // 切换任务状态（完成/未完成）
         toggleTask(taskId) {
             const task = this.tasks.find(t => t.id === taskId);
             if (task) {
                 task.completed = !task.completed;
                 this.saveTasks();
                 this.renderTasks();
+                
+                // 如果任务被标记为完成，延迟1秒后自动移除
+                if (task.completed) {
+                    setTimeout(() => {
+                        this.deleteTask(taskId);
+                    }, 1000);
+                }
             }
         }
         
         // 渲染任务列表
         renderTasks() {
-            if (!this.taskContainer) return;
+            if (!this.taskList) return;
             
             const tasksHTML = this.tasks.map(task => {
-                const priorityClass = `priority-${task.priority}`;
                 const completedClass = task.completed ? 'completed' : '';
-                const dueDateFormatted = task.dueDate ? new Date(task.dueDate).toLocaleDateString() : '无截止日期';
                 
                 return `
-                    <div class="task-item ${priorityClass} ${completedClass}" data-task-id="${task.id}">
+                    <li class="task-item ${completedClass}" data-task-id="${task.id}">
                         <div class="task-content">
                             <input type="checkbox" ${task.completed ? 'checked' : ''} 
-                                   onchange="taskManager.toggleTask(${task.id})">
-                            <div class="task-details">
-                                <h4 class="task-title">${task.title}</h4>
-                                <p class="task-description">${task.description}</p>
-                                <div class="task-meta">
-                                    <span class="task-due-date">截止日期: ${dueDateFormatted}</span>
-                                    <span class="task-priority-badge">${this.getPriorityText(task.priority)}</span>
-                                </div>
-                            </div>
+                                   onchange="taskManager.toggleTask(${task.id})" 
+                                   class="task-checkbox">
+                            <span class="task-text">${task.title}</span>
                         </div>
                         <button class="delete-btn" onclick="taskManager.deleteTask(${task.id})">删除</button>
-                    </div>
+                    </li>
                 `;
             }).join('');
             
-            this.taskContainer.innerHTML = tasksHTML || '<p class="no-tasks">暂无任务</p>';
-        }
-        
-        // 获取优先级文本
-        getPriorityText(priority) {
-            const map = {
-                'high': '高优先级',
-                'medium': '中优先级',
-                'low': '低优先级'
-            };
-            return map[priority] || priority;
+            this.taskList.innerHTML = tasksHTML || '<p class="no-tasks">暂无任务</p>';
         }
         
         // 保存到本地存储
@@ -158,42 +148,10 @@
     // 初始化任务管理功能
     function initTasks() {
         const taskManager = new TaskManager();
-        taskManager.init('task-list', 'task-form');
+        taskManager.init();
         
         // 暴露全局接口
         window.taskManager = taskManager;
-        
-        // 更新统计信息
-        function updateStats() {
-            const stats = taskManager.getStats();
-            const statsContainer = document.getElementById('task-stats');
-            if (statsContainer) {
-                statsContainer.innerHTML = `
-                    <div class="stat-item">
-                        <span class="stat-number">${stats.total}</span>
-                        <span class="stat-label">总任务</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">${stats.completed}</span>
-                        <span class="stat-label">已完成</span>
-                    </div>
-                    <div class="stat-item">
-                        <span class="stat-number">${stats.pending}</span>
-                        <span class="stat-label">待完成</span>
-                    </div>
-                `;
-            }
-        }
-        
-        // 监听任务变化，更新统计
-        const originalRenderTasks = taskManager.renderTasks.bind(taskManager);
-        taskManager.renderTasks = function() {
-            originalRenderTasks();
-            updateStats();
-        };
-        
-        // 初始更新统计
-        updateStats();
     }
     
     // 页面加载完成后初始化
