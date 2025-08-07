@@ -45,43 +45,73 @@
             this.currentQuote = null;
             this.quoteHistory = this.loadQuoteHistory();
             this.isLoading = false;
+            this.apiFailureCount = 0;
+            this.maxApiFailures = 2;
         }
         
-        // 获取随机名言（本地 + API备用）
+        // 获取随机名言（优先API，失败2次后使用本地）
         async getRandomQuote() {
-            // 先尝试本地名言
-            const availableQuotes = quotes.filter(quote => 
-                !this.quoteHistory.includes(quote.text)
-            );
-            
-            if (availableQuotes.length > 0) {
-                const randomIndex = Math.floor(Math.random() * availableQuotes.length);
-                return availableQuotes[randomIndex];
+            // 如果API失败次数未达到上限，优先尝试API
+            if (this.apiFailureCount < this.maxApiFailures) {
+                const apiQuote = await this.fetchQuoteFromAPI();
+                if (apiQuote) {
+                    this.apiFailureCount = 0; // 重置失败计数
+                    return apiQuote;
+                }
+                this.apiFailureCount++;
             }
             
-            // 本地名言用尽，尝试API
-            return await this.fetchQuoteFromAPI();
+            // API失败达到上限，使用本地名言
+            return this.getLocalQuote();
         }
         
         // 从API获取名言
         async fetchQuoteFromAPI() {
             try {
-                const response = await fetch('https://api.quotable.io/random');
-                if (!response.ok) throw new Error('API请求失败');
+                const response = await fetch('https://api.quotable.io/random', {
+                    timeout: 5000, // 5秒超时
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
                 
                 const data = await response.json();
+                
+                // 验证数据格式
+                if (!data.content || !data.author) {
+                    throw new Error('API返回数据格式无效');
+                }
+                
                 return {
                     text: data.content,
                     author: data.author
                 };
             } catch (error) {
-                console.warn('API获取失败，使用备用名言:', error);
-                // API失败时使用备用名言
-                return {
-                    text: "失败是成功之母，每一次挫折都是成长的机会。",
-                    author: "中国谚语"
-                };
+                console.warn(`API获取失败 (${this.apiFailureCount + 1}/${this.maxApiFailures}):`, error.message);
+                return null; // 返回null表示失败，由调用方处理
             }
+        }
+        
+        // 获取本地名言
+        getLocalQuote() {
+            // 筛选未使用过的本地名言
+            const availableQuotes = quotes.filter(quote => 
+                !this.quoteHistory.includes(quote.text)
+            );
+            
+            if (availableQuotes.length === 0) {
+                // 本地名言用尽，重置历史记录
+                this.quoteHistory = [];
+                console.log('本地名言已用尽，重置历史记录');
+                return quotes[Math.floor(Math.random() * quotes.length)];
+            }
+            
+            const randomIndex = Math.floor(Math.random() * availableQuotes.length);
+            return availableQuotes[randomIndex];
         }
         
         // 显示加载状态
@@ -110,10 +140,17 @@
                     this.quoteHistory.push(this.currentQuote.text);
                     this.saveQuoteHistory();
                     
+                    // 判断来源（API还是本地）
+                    const isFromApi = this.apiFailureCount === 0;
+                    const sourceIndicator = isFromApi ? 
+                        '<span class="quote-source">📡 在线名言</span>' : 
+                        '<span class="quote-source">📚 本地名言</span>';
+                    
                     const quoteHTML = `
                         <div class="quote-container">
                             <blockquote class="quote-text">"${this.currentQuote.text}"</blockquote>
                             <cite class="quote-author">— ${this.currentQuote.author}</cite>
+                            ${sourceIndicator}
                         </div>
                     `;
                     
@@ -154,10 +191,24 @@
             return saved ? JSON.parse(saved) : [];
         }
         
-        // 更新名言
-    async updateQuote() {
-        await this.displayQuote();
-    }
+        // 更新名言（用户主动触发时重置API失败计数）
+        async updateQuote(isUserTriggered = false) {
+            if (isUserTriggered) {
+                this.apiFailureCount = 0; // 用户主动触发时重置失败计数
+                console.log('用户主动更新名言，重置API失败计数');
+            }
+            await this.displayQuote();
+        }
+        
+        // 获取当前状态信息（调试用）
+        getStatus() {
+            return {
+                apiFailureCount: this.apiFailureCount,
+                maxApiFailures: this.maxApiFailures,
+                historyLength: this.quoteHistory.length,
+                isUsingApi: this.apiFailureCount === 0
+            };
+        }
     }
     
     // 初始化名言功能

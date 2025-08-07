@@ -83,6 +83,15 @@ p {
   font-weight: bold;
   color: var(--text-secondary);
   font-size: 1.1em;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.quote-source {
+  font-size: 0.9em;
+  color: var(--accent-color);
+  font-style: italic;
+  opacity: 0.8;
 }
 
 section {
