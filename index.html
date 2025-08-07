@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>我的前端主页</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>我的前端学习主页</h1>
+    <!-- 待办事项 -->
+    <section>
+      <h2>📝 待办事项</h2>
+      <input type="text" id="taskInput" placeholder="输入任务">
+      <button id="addBtn">添加</button>
+      <ul id="taskList"></ul>
+    </section>
+
+    <!-- 倒计时 -->
+    <section style="margin-top:30px;">
+      <h2>⏱️ 倒计时器</h2>
+      <p id="countdown">10</p>
+      <button onclick="countdownModule.start()">开始</button>
+      <button onclick="countdownModule.reset()">重置</button>
+    </section>
+
+    <!-- 名言 -->
+    <section style="margin-top:30px;">
+      <h2>💡 随机名言</h2>
+      <div id="quote-display">
+        <p>正在加载名言...</p>
+      </div>
+      <button onclick="window.quoteManager && window.quoteManager.updateQuote()">换一条名言</button>
+    </section>
+  </div>
+
+  <!-- 按顺序加载模块 -->
+  <script src="js/tasks.js"></script>
+  <script src="js/countdown.js"></script>
+  <script src="js/quotes.js"></script>
+  <script src="js/theme.js"></script>
+  <script>
+    // 初始化各个模块
+    document.addEventListener('DOMContentLoaded', function() {
+      // 任务模块初始化
+      if (window.taskManager) {
+        // 已经由tasks.js初始化
+      }
+      
+      // 倒计时模块初始化
+      if (window.CountdownTimer) {
+        // 已经由countdown.js初始化
+      }
+    });
+  </script>
+</body>
+</html>
