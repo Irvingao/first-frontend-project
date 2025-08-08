@@ -20,17 +20,19 @@
     <section style="margin-top:30px;">
       <h2>⏱️ 倒计时器</h2>
       <p id="countdown">10</p>
-      <button onclick="countdownModule.start()">开始</button>
-      <button onclick="countdownModule.reset()">重置</button>
+      <div class="button-group">
+        <button class="action-btn" onclick="countdownModule.start()">开始</button>
+        <button class="action-btn" onclick="countdownModule.reset()">重置</button>
+      </div>
     </section>
 
     <!-- 名言 -->
     <section style="margin-top:30px;">
-      <h2>💡 随机名言</h2>
+      <h2>💡 Wendy随机名言</h2>
       <div id="quote-display">
         <p>正在加载名言...</p>
       </div>
-      <button onclick="window.quoteManager && window.quoteManager.updateQuote(true)">换一条名言</button>
+      <button class="action-btn" onclick="window.quoteManager && window.quoteManager.updateQuote(true)">换一条名言</button>
     </section>
   </div>
 

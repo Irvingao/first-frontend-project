@@ -79,19 +79,12 @@ p {
   line-height: 1.6;
 }
 
-.quote-author {
-  font-weight: bold;
-  color: var(--text-secondary);
-  font-size: 1.1em;
-  display: block;
-  margin-bottom: 8px;
-}
-
 .quote-source {
   font-size: 0.9em;
   color: var(--accent-color);
   font-style: italic;
   opacity: 0.8;
+  margin-top: 8px;
 }
 
 section {
@@ -190,6 +183,39 @@ section {
   border: 1px solid var(--border-color);
 }
 
+/* 统一按钮样式 */
+.action-btn, #addBtn {
+  padding: 12px 24px;
+  background: var(--accent-color);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-family: 'Microsoft YaHei', sans-serif;
+  transition: all var(--transition-speed) ease;
+  box-shadow: 0 2px 4px var(--shadow-color);
+  min-width: 80px;
+}
+
+.action-btn:hover, #addBtn:hover {
+  background: #1565c0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.action-btn:active, #addBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px var(--shadow-color);
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 15px;
+}
+
 /* 任务管理样式 */
 #taskInput {
   padding: 12px;
@@ -204,23 +230,6 @@ section {
 #taskInput:focus {
   outline: none;
   border-color: var(--accent-color);
-}
-
-#addBtn {
-  padding: 12px 24px;
-  background: var(--accent-color);
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: all var(--transition-speed) ease;
-}
-
-#addBtn:hover {
-  background: #1565c0;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px var(--shadow-color);
 }
 
 #taskList {

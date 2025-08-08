@@ -149,7 +149,6 @@
                     const quoteHTML = `
                         <div class="quote-container">
                             <blockquote class="quote-text">"${this.currentQuote.text}"</blockquote>
-                            <cite class="quote-author">— ${this.currentQuote.author}</cite>
                             ${sourceIndicator}
                         </div>
                     `;
